@@ -64,7 +64,7 @@ function open_(id,ay){
     a.append(el('span',`﴿${num(v.id)}﴾ `,'n'));
     a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id)};
     p.append(a)});
-  const l=el('button','🔊 استمع للشيخ العفاسي');l.onclick=()=>listen(id,l,p);m.append(' ',l,p);
+  const l=el('button','🔊 استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),p);
   [['السورة السابقة',id-1],['السورة التالية',id+1]].forEach(([t,n])=>{
     if(n<1||n>114)return;const b=el('button',t);b.onclick=()=>open_(n);m.append(b,' ')});
   if(ay){const a=$('a'+ay);a.classList.add('m');a.scrollIntoView({block:'center'})}
@@ -128,20 +128,38 @@ function recite(id){
   m.append(info,mic,' ',hint,' ',again,' ',back,inp,heard,p);
 }
 const au=new Audio();
+const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحصري (مرتّل)','Husary_128kbps','ar.husary'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','ar.mahermuaiqly']];
+let cur=0,mr=null,myUrl=null;
+function reciterBox(){const x=el('select','');x.style.cssText='font:inherit;padding:8px;border-radius:8px';
+  RD.forEach((r,i)=>x.append(new Option(r[0],i)));x.value=cur;x.onchange=()=>{cur=+x.value;stopAudio()};return x}
+function recorder(){
+  const box=el('span',''),b=el('button','⏺️ سجّل تلاوتك'),pl=el('audio','');pl.controls=true;pl.hidden=true;
+  b.onclick=async()=>{
+    if(mr&&mr.state==='recording'){mr.stop();return}
+    stopAudio();
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+      mr=new MediaRecorder(st);mr.ondataavailable=e=>parts.push(e.data);
+      mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(myUrl)URL.revokeObjectURL(myUrl);
+        pl.src=myUrl=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));pl.hidden=false;b.textContent='⏺️ سجّل تلاوتك'};
+      mr.start();b.textContent='⏹️ أوقف التسجيل'}
+    catch(e){b.textContent='تعذّر فتح الميكروفون'}
+  };
+  box.append(b,pl);return box}
+
 const f3=n=>String(n).padStart(3,'0');
-function stopAudio(){au.onended=au.onerror=null;au.pause()}
+function stopAudio(){if(mr&&mr.state==='recording')mr.stop();au.onended=au.onerror=null;au.pause()}
 function listen(id,btn,p){
-  if(!au.paused){stopAudio();btn.textContent='🔊 استمع للشيخ العفاسي';return}
+  if(!au.paused){stopAudio();btn.textContent='🔊 استمع للشيخ';return}
   const s=Q[id-1],start=+(p.querySelector('.m')?.id.slice(1)||1);
   const fail=()=>{btn.textContent='تعذّر تشغيل الصوت، تأكد من الإنترنت واضغط مرة أخرى'};
   const before=Q.slice(0,id-1).reduce((t,x)=>t+x.total_verses,0);
   function play(n,basmala){
-    if(n>s.total_verses){btn.textContent='🔊 استمع للشيخ العفاسي';return}
-    au.src='https://everyayah.com/data/Alafasy_128kbps/'+(basmala?'001001':f3(id)+f3(n))+'.mp3';
+    if(n>s.total_verses){btn.textContent='🔊 استمع للشيخ';return}
+    au.src='https://everyayah.com/data/'+RD[cur][1]+'/'+(basmala?'001001':f3(id)+f3(n))+'.mp3';
     au.onended=()=>play(basmala?n:n+1);
     let tried=false;
-    const backup=()=>{if(tried)return fail();tried=true;
-      au.src='https://cdn.islamic.network/quran/audio/128/ar.alafasy/'+(basmala?1:before+n)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError')fail()})};
+    const backup=()=>{if(tried||!RD[cur][2])return fail();tried=true;
+      au.src='https://cdn.islamic.network/quran/audio/128/'+RD[cur][2]+'/'+(basmala?1:before+n)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError')fail()})};
     au.onerror=backup;
     if(!basmala){p.querySelector('.m')?.classList.remove('m');const a=$('a'+n);a.classList.add('m');a.scrollIntoView({block:'center'})}
     au.play().catch(e=>{if(e.name==='NotAllowedError')fail()});
@@ -160,4 +178,3 @@ fetch(URL_Q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Q=d;list()})
 </script>
 </body>
 </html>
-
