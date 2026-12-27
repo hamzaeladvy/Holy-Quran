@@ -19,7 +19,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 .a{cursor:pointer}.a.m{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .n{color:var(--accent);font-size:.7em}
 .c{text-align:center}
-.hid{color:transparent;border-bottom:2px dotted var(--line)}.wait{border-bottom:3px solid #d33}.bad{color:#d33}.fix{color:#c77a00}
+.hid{color:transparent;border-bottom:2px dotted var(--line)}.wait{border-bottom:3px solid #d33;background:#d334}.bad{color:#d33}.fix{color:#c77a00}
 </style>
 </head>
 <body>
@@ -94,10 +94,14 @@ function recite(id){
     v.text.split(/\s+/).filter(w=>norm(w)).forEach(w=>{const x=el('span',w+' ','hid');words.push(w);spans.push(x);p.append(x)});
     p.append(el('span',`﴿${num(v.id)}﴾ `,'n'))});
   const info=el('p','اضغط الميكروفون وابدأ القراءة، أو اكتب ثم اضغط Enter','c');
+  info.style.cssText='position:fixed;bottom:0;left:0;right:0;margin:0;padding:14px;color:#fff;background:#14684f';
+  const heard=el('p','','c');p.style.paddingBottom='90px';
   const mic=el('button','🎙️ ابدأ'),hint=el('button','أظهر الكلمة'),again=el('button','من جديد');
   const inp=el('input','');inp.placeholder='اكتب هنا';inp.style.width='100%';inp.style.boxSizing='border-box';
   function feed(t){
     const r=step(words,i,t);i=r.i;
+    heard.textContent='سمعت: '+t;
+    if(r.out.some(o=>o[1]!=='ok')){navigator.vibrate?.(300);info.style.background='#b3261e'}else if(r.out.length)info.style.background='#14684f';
     r.out.forEach(([k,st,raw])=>{
       const x=spans[k];
       if(st==='ok')x.className=x.dataset.e?'fix':'';
@@ -121,7 +125,7 @@ function recite(id){
   hint.onclick=()=>{if(i<words.length){const x=spans[i];if(!x.dataset.e){x.dataset.e=1;errs++}x.className='bad';i++}};
   again.onclick=()=>recite(id);
   const back=el('button','رجوع');back.onclick=()=>open_(id);
-  m.append(info,mic,' ',hint,' ',again,' ',back,inp,p);
+  m.append(info,mic,' ',hint,' ',again,' ',back,inp,heard,p);
 }
 const au=new Audio();
 const f3=n=>String(n).padStart(3,'0');
@@ -156,3 +160,4 @@ fetch(URL_Q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Q=d;list()})
 </script>
 </body>
 </html>
+
