@@ -30,6 +30,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
+<p class="c">النسخة 5</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -148,6 +149,7 @@ function recorder(){
     catch(e){b.textContent='تعذّر فتح الميكروفون'}
   };
   box.append(b,pl);return box}
+
 const f3=n=>String(n).padStart(3,'0');
 function stopAudio(){if(mr&&mr.state==='recording')mr.stop();au.onended=au.onerror=null;au.pause()}
 function listen(id,btn,p){
