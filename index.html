@@ -144,19 +144,7 @@ fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then
     if(r&&r.moshaf[0])RD.push([r.name+' (سورة كاملة)','','',r.moshaf[0].server,r.moshaf[0].surah_list.split(',')]);
   });
 }).catch(()=>{});
-let cur=0,mr=null,myUrl=null,wakeLock=null;
-async function keepAwake(){
-  try{if('wakeLock' in navigator&&!wakeLock)wakeLock=await navigator.wakeLock.request('screen');
-    if(wakeLock)wakeLock.addEventListener('release',()=>{wakeLock=null})}catch(e){}
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
-keepAwake();
-function setMediaSession(title,artist){
-  if(!('mediaSession' in navigator))return;
-  navigator.mediaSession.metadata=new MediaMetadata({title,artist,album:'المصحف'});
-  navigator.mediaSession.setActionHandler('play',()=>{au.play().catch(()=>{})});
-  navigator.mediaSession.setActionHandler('pause',()=>{au.pause()});
-}
+let cur=0,mr=null,myUrl=null;
 function reciterBox(){const x=el('select','');x.style.cssText='font:inherit;padding:8px;border-radius:8px';
   RD.forEach((r,i)=>x.append(new Option(r[0],i)));x.value=cur;x.onchange=()=>{cur=+x.value;stopAudio()};return x}
 function recorder(){
@@ -177,9 +165,7 @@ const f3=n=>String(n).padStart(3,'0');
 function stopAudio(){if(mr&&mr.state==='recording')mr.stop();au.onended=au.onerror=null;au.pause()}
 function listen(id,btn,p){
   if(!au.paused){stopAudio();btn.textContent='🔊 استمع للشيخ';return}
-  keepAwake();
   const s=Q[id-1],start=+(p.querySelector('.m')?.id.slice(1)||1);
-  setMediaSession('سورة '+s.name,RD[cur][0]);
   const fail=()=>{btn.textContent='تعذّر تشغيل الصوت، تأكد من الإنترنت واضغط مرة أخرى'};
   const before=Q.slice(0,id-1).reduce((t,x)=>t+x.total_verses,0);
   function play(n,basmala){
