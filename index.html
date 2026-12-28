@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14684f">
 <title>المصحف</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +32,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 11</p>
+<p class="c">النسخة 13</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -129,6 +131,15 @@ function recite(id){
   m.append(info,mic,' ',hint,' ',again,' ',back,inp,heard,p);
 }
 const au=new Audio();
+let wake=null;
+async function keepOn(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&(!wake||wake.released))wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',keepOn);document.addEventListener('click',keepOn);keepOn();
+if('mediaSession' in navigator){
+  au.addEventListener('playing',()=>{navigator.mediaSession.metadata=new MediaMetadata({title:document.querySelector('main h1')?.textContent||'القرآن الكريم',artist:RD[cur][0],artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing'});
+  au.addEventListener('pause',()=>navigator.mediaSession.playbackState='paused');
+  navigator.mediaSession.setActionHandler('play',()=>au.play());
+  navigator.mediaSession.setActionHandler('pause',()=>au.pause());
+}
 const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحصري (مرتّل)','Husary_128kbps','ar.husary'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','ar.mahermuaiqly'],
 ['المنشاوي (مرتّل)','Minshawy_Murattal_128kbps',''],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps',''],
 ['عبد الباسط (مرتّل)','Abdul_Basit_Murattal_192kbps',''],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps',''],
