@@ -128,7 +128,10 @@ function recite(id){
   m.append(info,mic,' ',hint,' ',again,' ',back,inp,heard,p);
 }
 const au=new Audio();
-const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحصري (مرتّل)','Husary_128kbps','ar.husary'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','ar.mahermuaiqly']];
+const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحصري (مرتّل)','Husary_128kbps','ar.husary'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','ar.mahermuaiqly'],
+['المنشاوي (مرتّل)','Minshawy_Murattal_128kbps',''],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps',''],
+['عبد الباسط (مرتّل)','Abdul_Basit_Murattal_192kbps',''],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps',''],
+['أيمن سويد','Ayman_Sowaid_64kbps','']];
 let cur=0,mr=null,myUrl=null;
 function reciterBox(){const x=el('select','');x.style.cssText='font:inherit;padding:8px;border-radius:8px';
   RD.forEach((r,i)=>x.append(new Option(r[0],i)));x.value=cur;x.onchange=()=>{cur=+x.value;stopAudio()};return x}
@@ -145,7 +148,6 @@ function recorder(){
     catch(e){b.textContent='تعذّر فتح الميكروفون'}
   };
   box.append(b,pl);return box}
-
 const f3=n=>String(n).padStart(3,'0');
 function stopAudio(){if(mr&&mr.state==='recording')mr.stop();au.onended=au.onerror=null;au.pause()}
 function listen(id,btn,p){
