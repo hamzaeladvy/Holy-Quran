@@ -30,7 +30,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 5</p>
+<p class="c">النسخة 11</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -132,7 +132,18 @@ const au=new Audio();
 const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحصري (مرتّل)','Husary_128kbps','ar.husary'],['ماهر المعيقلي','MaherAlMuaiqly128kbps','ar.mahermuaiqly'],
 ['المنشاوي (مرتّل)','Minshawy_Murattal_128kbps',''],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps',''],
 ['عبد الباسط (مرتّل)','Abdul_Basit_Murattal_192kbps',''],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps',''],
-['أيمن سويد','Ayman_Sowaid_64kbps','']];
+['أيمن سويد','Ayman_Sowaid_64kbps',''],
+['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps',''],
+['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps',''],
+['سعد الغامدي','Ghamadi_40kbps',''],
+['علي الحذيفي','Hudhaify_128kbps',''],['فارس عباد','Fares_Abbad_64kbps',''],
+['حسين العزام (سور متاحة)','','','https://media.way2quran.com/hussein-al-azzam/hafs-an-asim/','1,12,14,15,18,19,26,27,30,36,44,52,55,67,75,79,89'.split(',')]];
+fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then(d=>{
+  ['منصور السالمي','محمد اللحيدان','هزاع البلوشي','محمد زاهر'].forEach(want=>{
+    const r=d.reciters.find(x=>clean(x.name).includes(clean(want)));
+    if(r&&r.moshaf[0])RD.push([r.name+' (سورة كاملة)','','',r.moshaf[0].server,r.moshaf[0].surah_list.split(',')]);
+  });
+}).catch(()=>{});
 let cur=0,mr=null,myUrl=null;
 function reciterBox(){const x=el('select','');x.style.cssText='font:inherit;padding:8px;border-radius:8px';
   RD.forEach((r,i)=>x.append(new Option(r[0],i)));x.value=cur;x.onchange=()=>{cur=+x.value;stopAudio()};return x}
@@ -169,6 +180,10 @@ function listen(id,btn,p){
     au.play().catch(e=>{if(e.name==='NotAllowedError')fail()});
     btn.textContent='⏸️ إيقاف';
   }
+  if(RD[cur][3]){
+    if(!RD[cur][4].includes(String(id))){btn.textContent='هذه السورة غير متوفرة لهذا القارئ';return}
+    au.src=RD[cur][3]+f3(id)+(RD[cur][3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3';au.onended=()=>btn.textContent='🔊 استمع للشيخ';au.onerror=fail;
+    au.play().catch(fail);btn.textContent='⏸️ إيقاف';return}
   play(start,start===1&&id!==1&&id!==9);
 }
 function size(d){fs=Math.min(48,Math.max(20,fs+d));document.body.style.setProperty('--fs',fs+'px');set('fs',fs)}
