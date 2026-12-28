@@ -32,7 +32,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 14</p>
+<p class="c">النسخة 15</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -44,7 +44,7 @@ const num=n=>n.toLocaleString('ar-EG');
 const clean=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function list(q=''){
-  stopAudio();stopMic();const k=clean(q.trim());m.textContent='';
+  sheet.hidden=true;stopAudio();stopMic();const k=clean(q.trim());m.textContent='';
   Q.filter(s=>clean(s.name).includes(k)).forEach(s=>{
     const b=el('button',`${num(s.id)}. سورة ${s.name} (${num(s.total_verses)} آية)`,'row');
     b.onclick=()=>open_(s.id);m.append(b)});
@@ -57,7 +57,7 @@ function list(q=''){
   if(!m.children.length)m.textContent='لا توجد نتائج';
 }
 function open_(id,ay){
-  stopAudio();stopMic();const s=Q[id-1];m.textContent='';scrollTo(0,0);
+  sheet.hidden=true;stopAudio();stopMic();const s=Q[id-1];m.textContent='';scrollTo(0,0);
   m.append(el('h1','سورة '+s.name));
   const t=el('button','🎙️ تسميع السورة');t.onclick=()=>recite(id);m.append(t);
   if(id!==1&&id!==9)m.append(el('div','بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ','q c'));
@@ -65,9 +65,9 @@ function open_(id,ay){
   s.verses.forEach(v=>{
     const a=el('span',v.text+' ','a');a.id='a'+v.id;
     a.append(el('span',`﴿${num(v.id)}﴾ `,'n'));
-    a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id)};
+    a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id);showTafsir(id,v.id)};
     p.append(a)});
-  const l=el('button','🔊 استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),' ',downloader(id),p);
+  const l=el('button','🔊 استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),' ',downloader(id),' ',downloadAll(),p);
   [['السورة السابقة',id-1],['السورة التالية',id+1]].forEach(([t,n])=>{
     if(n<1||n>114)return;const b=el('button',t);b.onclick=()=>open_(n);m.append(b,' ')});
   if(ay){const a=$('a'+ay);a.classList.add('m');a.scrollIntoView({block:'center'})}
@@ -90,7 +90,7 @@ function step(words,i,said){
 let rec=null;
 function stopMic(){if(rec){const r=rec;rec=null;r.stop()}}
 function recite(id){
-  stopAudio();stopMic();const s=Q[id-1];m.textContent='';scrollTo(0,0);
+  sheet.hidden=true;stopAudio();stopMic();const s=Q[id-1];m.textContent='';scrollTo(0,0);
   m.append(el('h1','تسميع سورة '+s.name));
   const words=[],spans=[],p=el('div','','q');let i=0,errs=0;
   s.verses.forEach(v=>{
@@ -189,6 +189,59 @@ function downloader(id){
       navigator.storage?.persist?.();b.textContent='✅ تم التنزيل: '+r[0]}
     catch(e){b.textContent='تعذّر التنزيل، حاول مرة أخرى'}
     b.disabled=false;
+  };
+  return b;
+}
+const TF=n=>'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/'+n+'.json';
+const tfCache={};
+async function getTafsir(n){
+  if(tfCache[n])return tfCache[n];
+  const c=await caches.open('mushaf-tafsir').catch(()=>null);
+  let res=c&&await c.match(TF(n));
+  if(!res){res=await fetch(TF(n));if(!res.ok)throw 0;if(c)await c.put(TF(n),res.clone())}
+  const d=await res.json();return tfCache[n]=d.ayahs||d;
+}
+const sheet=el('div','');sheet.hidden=true;
+sheet.style.cssText='position:fixed;bottom:0;left:0;right:0;max-height:45vh;overflow:auto;background:var(--bg);border-top:3px solid var(--accent);border-radius:16px 16px 0 0;padding:14px 16px 24px;line-height:2;z-index:5';
+document.body.append(sheet);
+async function showTafsir(n,a){
+  sheet.textContent='';sheet.hidden=false;sheet.scrollTop=0;
+  const x=el('button','✕ إغلاق');x.onclick=()=>sheet.hidden=true;
+  const body=el('p','جارٍ تحميل التفسير…');
+  sheet.append(x,el('h3',`التفسير الميسر: سورة ${Q[n-1].name}، آية ${num(a)}`),body);
+  const key=sheet.dataset.k=n+':'+a;
+  try{const list=await getTafsir(n),t=list.find(v=>+v.ayah===a);
+    if(sheet.dataset.k===key)body.textContent=t?t.text:'لا يوجد تفسير لهذه الآية';}
+  catch(e){body.textContent='تعذّر تحميل التفسير، تأكد من الإنترنت'}
+}
+let stopAll=false,busyAll=false;
+function surahUrls(r,id){
+  if(r[3])return r[4].includes(String(id))?[r[3]+f3(id)+(r[3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3']:[];
+  const base='https://everyayah.com/data/'+r[1]+'/',urls=[];
+  if(id!==1&&id!==9)urls.push(base+'001001.mp3');
+  Q[id-1].verses.forEach(v=>urls.push(base+f3(id)+f3(v.id)+'.mp3'));
+  return urls;
+}
+function downloadAll(){
+  const b=el('button','⬇️ تنزيل المصحف كاملًا');
+  b.onclick=async()=>{
+    if(busyAll){stopAll=true;return}
+    const r=RD[cur];
+    if(!confirm(`تنزيل المصحف كاملًا بصوت ${r[0]}؟ قد يتجاوز الحجم 1 جيجابايت، فاستخدم Wi‑Fi والشاحن.`))return;
+    busyAll=true;stopAll=false;let failed=0;
+    try{const c=await caches.open('mushaf-audio');navigator.storage?.persist?.();
+      for(let id=1;id<=114&&!stopAll;id++){
+        try{await getTafsir(id)}catch(e){}
+        for(const u of surahUrls(r,id)){
+          if(stopAll)break;
+          try{if(!await c.match(u))await c.add(u)}
+          catch(e){if(e.name==='QuotaExceededError')throw e;if(++failed>20)throw e}
+          b.textContent=`سورة ${num(id)} من ١١٤ (اضغط للإيقاف)`;
+        }
+      }
+      b.textContent=stopAll?'توقف التنزيل، اضغط للمتابعة':failed?`انتهى مع ${num(failed)} ملفات لم تنزل، اضغط للإعادة`:'✅ تم تنزيل المصحف: '+r[0];
+    }catch(e){b.textContent=e.name==='QuotaExceededError'?'المساحة لا تكفي':'تعذّر التنزيل، اضغط للمتابعة'}
+    busyAll=false;
   };
   return b;
 }
