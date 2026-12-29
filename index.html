@@ -44,7 +44,7 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 19</p>
+<p class="c">النسخة 20</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -160,6 +160,7 @@ const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحص�
 ['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps',''],
 ['سعد الغامدي','Ghamadi_40kbps',''],
 ['علي الحذيفي','Hudhaify_128kbps',''],['فارس عباد','Fares_Abbad_64kbps',''],
+['رعد الكردي (سورة كاملة)','','','https://server6.mp3quran.net/kurdi/Rewayat-Hafs-A-n-Assem/',Array.from({length:114},(_,i)=>String(i+1))],
 ['سعود الشريم','Saood_ash-Shuraym_128kbps',''],
 ['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps',''],
 ['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps',''],
@@ -179,7 +180,7 @@ const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحص�
 
 ['حسين العزام (سور متاحة)','','','https://media.way2quran.com/hussein-al-azzam/hafs-an-asim/','1,12,14,15,18,19,26,27,30,36,44,52,55,67,75,79,89'.split(',')]];
 fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then(d=>{
-  ['منصور السالمي','محمد اللحيدان','هزاع البلوشي','محمد زاهر','سلمان العتيبي','إسلام صبحي','وديع اليمني','أحمد النفيس','عبدالله الخلف','الميمان','طه الجنيد','شريف مصطفى','خالد نور','رعد','العيدروس'].forEach(want=>{
+  ['منصور السالمي','محمد اللحيدان','هزاع البلوشي','محمد زاهر','سلمان العتيبي','إسلام صبحي','وديع اليمني','أحمد النفيس','عبدالله الخلف','الميمان','طه الجنيد','شريف مصطفى','خالد نور','العيدروس'].forEach(want=>{
     const r=d.reciters.find(x=>clean(x.name).includes(clean(want)));
     if(r&&r.moshaf[0])RD.push([r.name+' (سورة كاملة)','','',r.moshaf[0].server,r.moshaf[0].surah_list.split(',')]);
   });
