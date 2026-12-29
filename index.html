@@ -44,9 +44,9 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 22</p>
+<p class="c">النسخة 23</p>
 <main id="m">جارٍ تحميل المصحف…</main>
-<footer class="c" style="padding:0 0 200px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
+<footer class="c" style="padding:0 0 260px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
 const $=i=>document.getElementById(i), m=$('m');
@@ -276,15 +276,31 @@ function downloadAll(){
   };
   return b;
 }
+let repN=1,repAyah=true;
+function repeatRow(){
+  const row=el('div',''),n=el('select',''),mode=el('select','');
+  [[1,'بدون تكرار'],[2,'مرتين'],[3,'٣ مرات'],[5,'٥ مرات'],[10,'١٠ مرات'],[0,'بلا توقف']].forEach(([v,t])=>n.append(new Option(t,v)));
+  mode.append(new Option('كرر كل آية','a'),new Option('كرر السورة','s'));
+  n.value=repN===Infinity?0:repN;mode.value=repAyah?'a':'s';
+  n.onchange=()=>repN=+n.value||Infinity;mode.onchange=()=>repAyah=mode.value==='a';
+  [mode,n].forEach(x=>x.style.cssText='flex:1;font:inherit;padding:8px;border-radius:8px;background:var(--bar);color:var(--ink)');
+  row.append(mode,n);return row;
+}
 function listen(id,btn,p){
   if(!au.paused){stopAudio();btn.textContent='استمع للشيخ';return}
   const s=Q[id-1],start=+(p.querySelector('.m')?.id.slice(1)||1);
   const fail=()=>{btn.textContent='تعذّر تشغيل الصوت، تأكد من الإنترنت واضغط مرة أخرى'};
   const before=Q.slice(0,id-1).reduce((t,x)=>t+x.total_verses,0);
+  let ac=0,sc=0;
   function play(n,basmala){
     if(n>s.total_verses){btn.textContent='استمع للشيخ';return}
     au.src='https://everyayah.com/data/'+RD[cur][1]+'/'+(basmala?'001001':f3(id)+f3(n))+'.mp3';
-    au.onended=()=>play(basmala?n:n+1);
+    au.onended=()=>{
+      if(basmala)return play(n);
+      if(repAyah&&++ac<repN)return play(n);
+      ac=0;
+      if(n===s.total_verses&&!repAyah&&++sc<repN)return play(1,id!==1&&id!==9);
+      play(n+1)};
     let tried=false;
     const backup=()=>{if(tried||!RD[cur][2])return fail();tried=true;
       au.src='https://cdn.islamic.network/quran/audio/128/'+RD[cur][2]+'/'+(basmala?1:before+n)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError')fail()})};
@@ -295,7 +311,7 @@ function listen(id,btn,p){
   }
   if(RD[cur][3]){
     if(!RD[cur][4].includes(String(id))){btn.textContent='هذه السورة غير متوفرة لهذا القارئ';return}
-    au.src=RD[cur][3]+f3(id)+(RD[cur][3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3';au.onended=()=>btn.textContent='استمع للشيخ';au.onerror=fail;
+    au.src=RD[cur][3]+f3(id)+(RD[cur][3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3';let c=0;au.onended=()=>{if(++c<repN)au.play().catch(fail);else btn.textContent='استمع'};au.onerror=fail;
     au.play().catch(fail);btn.textContent='إيقاف';return}
   play(start,start===1&&id!==1&&id!==9);
 }
@@ -347,7 +363,7 @@ open_=(id,ay)=>{
   const copy=(c,b)=>navigator.clipboard?.writeText(c.t).then(()=>{b.textContent='تم النسخ'}).catch(()=>{});
   act('نسخ',copy);
   act('مشاركة',(c,b)=>navigator.share?navigator.share({text:c.t}).catch(()=>{}):copy(c,b));
-  actions.hidden=true;dock.textContent='';dock.append(top,actions);dock.hidden=false;
+  actions.hidden=true;dock.textContent='';dock.append(top,repeatRow(),actions);dock.hidden=false;
   title.textContent='سورة '+Q[id-1].name;if(ay)picked(id,ay);
 };
 sheet.style.zIndex=30;
