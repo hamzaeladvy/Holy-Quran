@@ -25,7 +25,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 .hid{color:transparent;border-bottom:2px dotted var(--line)}.wait{border-bottom:3px solid #d33;background:#d334}.bad{color:#d33}.fix{color:#c77a00}
 :root{--bg:#0f3d30;--ink:#f6f1dc;--line:#2f6450;--accent:#e2c675;--bar:#0a2e24;color-scheme:dark}
 header{align-items:center;flex-wrap:nowrap;background:var(--bar)}header b{flex:1;color:var(--accent)}
-main{padding-bottom:190px}
+main{padding-bottom:12px}
 h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 .ov{position:fixed;inset:0;background:#0009;z-index:20}
 .drawer{position:absolute;top:0;bottom:0;right:0;width:82%;max-width:340px;overflow:auto;background:var(--bar);padding:14px}
@@ -44,8 +44,9 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 20</p>
+<p class="c">النسخة 21</p>
 <main id="m">جارٍ تحميل المصحف…</main>
+<footer class="c" style="padding:0 0 200px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
 const $=i=>document.getElementById(i), m=$('m');
@@ -71,7 +72,7 @@ function list(q=''){
 function open_(id,ay){
   sheet.hidden=true;stopAudio();stopMic();const s=Q[id-1];m.textContent='';scrollTo(0,0);
   m.append(el('h1','سورة '+s.name));
-  const t=el('button',' تسميع السورة');t.onclick=()=>recite(id);m.append(t);
+  const t=el('button','تسميع السورة');t.onclick=()=>recite(id);m.append(t);
   if(id!==1&&id!==9)m.append(el('div','بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ','q c'));
   const p=el('div','','q');
   s.verses.forEach(v=>{
@@ -79,7 +80,7 @@ function open_(id,ay){
     a.append(el('span',`﴿${num(v.id)}﴾ `,'n'));
     a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id);picked(id,v.id)};
     p.append(a)});
-  const l=el('button',' استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),' ',downloader(id),' ',downloadAll(),p);
+  const l=el('button','استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),' ',downloader(id),' ',downloadAll(),p);
   [['السورة السابقة',id-1],['السورة التالية',id+1]].forEach(([t,n])=>{
     if(n<1||n>114)return;const b=el('button',t);b.onclick=()=>open_(n);m.append(b,' ')});
   if(ay){const a=$('a'+ay);a.classList.add('m');a.scrollIntoView({block:'center'})}
@@ -111,7 +112,7 @@ function recite(id){
   const info=el('p','اضغط الميكروفون وابدأ القراءة، أو اكتب ثم اضغط Enter','c');
   info.style.cssText='position:fixed;bottom:0;left:0;right:0;margin:0;padding:14px;color:#fff;background:#14684f';
   const heard=el('p','','c');p.style.paddingBottom='90px';
-  const mic=el('button',' ابدأ'),hint=el('button','أظهر الكلمة'),again=el('button','من جديد');
+  const mic=el('button','ابدأ'),hint=el('button','أظهر الكلمة'),again=el('button','من جديد');
   const inp=el('input','');inp.placeholder='اكتب هنا';inp.style.width='100%';inp.style.boxSizing='border-box';
   function feed(t){
     const r=step(words,i,t);i=r.i;
@@ -122,19 +123,19 @@ function recite(id){
       if(st==='ok')x.className=x.dataset.e?'fix':'';
       else{if(!x.dataset.e){x.dataset.e=1;errs++}x.className=st==='skip'?'bad':'hid wait'}
       info.textContent=st==='bad'?`خطأ: سمعت «${raw}»، أعد الكلمة`:st==='skip'?'تخطيت كلمة (بالأحمر)':`الأخطاء: ${num(errs)}`});
-    if(i>=words.length){info.textContent=`انتهيت. عدد كلمات الخطأ: ${num(errs)}`;stopMic();mic.textContent=' ابدأ'}
+    if(i>=words.length){info.textContent=`انتهيت. عدد كلمات الخطأ: ${num(errs)}`;stopMic();mic.textContent='ابدأ'}
     spans[Math.min(i,words.length-1)].scrollIntoView({block:'nearest'});
   }
   mic.onclick=()=>{
-    if(rec){stopMic();mic.textContent=' ابدأ';return}
+    if(rec){stopMic();mic.textContent='ابدأ';return}
     if(location.protocol!=='https:'){info.textContent='الميكروفون قد لا يعمل من ملف على الهاتف. افتح التطبيق من رابط https في Chrome أو Safari.'}
     const R=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!R){info.textContent='متصفحك لا يدعم التعرف على الصوت، استخدم الكتابة.';return}
     rec=new R();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=false;
     rec.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal)feed(e.results[k][0].transcript)};
-    rec.onerror=e=>{if(e.error!=='no-speech'){info.textContent='تعذّر استخدام الميكروفون: '+e.error;stopMic();mic.textContent=' ابدأ'}};
+    rec.onerror=e=>{if(e.error!=='no-speech'){info.textContent='تعذّر استخدام الميكروفون: '+e.error;stopMic();mic.textContent='ابدأ'}};
     rec.onend=()=>{if(rec)rec.start()};
-    rec.start();mic.textContent=' إيقاف';
+    rec.start();mic.textContent='إيقاف';
   };
   inp.onkeydown=e=>{if(e.key==='Enter'){feed(inp.value);inp.value=''}};
   hint.onclick=()=>{if(i<words.length){const x=spans[i];if(!x.dataset.e){x.dataset.e=1;errs++}x.className='bad';i++}};
@@ -189,15 +190,15 @@ let cur=0,mr=null,myUrl=null;
 function reciterBox(){const x=el('select','');x.style.cssText='font:inherit;padding:8px;border-radius:8px';
   RD.forEach((r,i)=>x.append(new Option(r[0],i)));x.value=cur;x.onchange=()=>{cur=+x.value;stopAudio()};return x}
 function recorder(){
-  const box=el('span',''),b=el('button',' سجّل تلاوتك'),pl=el('audio','');pl.controls=true;pl.hidden=true;
+  const box=el('span',''),b=el('button','سجّل تلاوتك'),pl=el('audio','');pl.controls=true;pl.hidden=true;
   b.onclick=async()=>{
     if(mr&&mr.state==='recording'){mr.stop();return}
     stopAudio();
     try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
       mr=new MediaRecorder(st);mr.ondataavailable=e=>parts.push(e.data);
       mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(myUrl)URL.revokeObjectURL(myUrl);
-        pl.src=myUrl=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));pl.hidden=false;b.textContent=' سجّل تلاوتك'};
-      mr.start();b.textContent=' أوقف التسجيل'}
+        pl.src=myUrl=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));pl.hidden=false;b.textContent='سجّل تلاوتك'};
+      mr.start();b.textContent='أوقف التسجيل'}
     catch(e){b.textContent='تعذّر فتح الميكروفون'}
   };
   box.append(b,pl);return box}
@@ -206,7 +207,7 @@ const f3=n=>String(n).padStart(3,'0');
 function stopAudio(){if(mr&&mr.state==='recording')mr.stop();au.onended=au.onerror=null;au.pause()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function downloader(id){
-  const b=el('button',' تنزيل تلاوة السورة');
+  const b=el('button','تنزيل تلاوة السورة');
   b.onclick=async()=>{
     const r=RD[cur],urls=[];
     if(r[3]){if(!r[4].includes(String(id))){b.textContent='غير متوفرة لهذا القارئ';return}
@@ -216,7 +217,7 @@ function downloader(id){
     b.disabled=true;
     try{const c=await caches.open('mushaf-audio');let n=0;
       for(const u of urls){if(!await c.match(u))await c.add(u);b.textContent=`جارٍ التنزيل ${num(++n)} من ${num(urls.length)}`}
-      navigator.storage?.persist?.();b.textContent=' تم التنزيل: '+r[0]}
+      navigator.storage?.persist?.();b.textContent='تم التنزيل: '+r[0]}
     catch(e){b.textContent='تعذّر التنزيل، حاول مرة أخرى'}
     b.disabled=false;
   };
@@ -253,7 +254,7 @@ function surahUrls(r,id){
   return urls;
 }
 function downloadAll(){
-  const b=el('button',' تنزيل المصحف كاملًا');
+  const b=el('button','تنزيل المصحف كاملًا');
   b.onclick=async()=>{
     if(busyAll){stopAll=true;return}
     const r=RD[cur];
@@ -269,19 +270,19 @@ function downloadAll(){
           b.textContent=`سورة ${num(id)} من ١١٤ (اضغط للإيقاف)`;
         }
       }
-      b.textContent=stopAll?'توقف التنزيل، اضغط للمتابعة':failed?`انتهى مع ${num(failed)} ملفات لم تنزل، اضغط للإعادة`:' تم تنزيل المصحف: '+r[0];
+      b.textContent=stopAll?'توقف التنزيل، اضغط للمتابعة':failed?`انتهى مع ${num(failed)} ملفات لم تنزل، اضغط للإعادة`:'تم تنزيل المصحف: '+r[0];
     }catch(e){b.textContent=e.name==='QuotaExceededError'?'المساحة لا تكفي':'تعذّر التنزيل، اضغط للمتابعة'}
     busyAll=false;
   };
   return b;
 }
 function listen(id,btn,p){
-  if(!au.paused){stopAudio();btn.textContent=' استمع للشيخ';return}
+  if(!au.paused){stopAudio();btn.textContent='استمع للشيخ';return}
   const s=Q[id-1],start=+(p.querySelector('.m')?.id.slice(1)||1);
   const fail=()=>{btn.textContent='تعذّر تشغيل الصوت، تأكد من الإنترنت واضغط مرة أخرى'};
   const before=Q.slice(0,id-1).reduce((t,x)=>t+x.total_verses,0);
   function play(n,basmala){
-    if(n>s.total_verses){btn.textContent=' استمع للشيخ';return}
+    if(n>s.total_verses){btn.textContent='استمع للشيخ';return}
     au.src='https://everyayah.com/data/'+RD[cur][1]+'/'+(basmala?'001001':f3(id)+f3(n))+'.mp3';
     au.onended=()=>play(basmala?n:n+1);
     let tried=false;
@@ -290,12 +291,12 @@ function listen(id,btn,p){
     au.onerror=backup;
     if(!basmala){p.querySelector('.m')?.classList.remove('m');const a=$('a'+n);a.classList.add('m');a.scrollIntoView({block:'center'})}
     au.play().catch(e=>{if(e.name==='NotAllowedError')fail()});
-    btn.textContent=' إيقاف';
+    btn.textContent='إيقاف';
   }
   if(RD[cur][3]){
     if(!RD[cur][4].includes(String(id))){btn.textContent='هذه السورة غير متوفرة لهذا القارئ';return}
-    au.src=RD[cur][3]+f3(id)+(RD[cur][3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3';au.onended=()=>btn.textContent='🔊 استمع للشيخ';au.onerror=fail;
-    au.play().catch(fail);btn.textContent=' إيقاف';return}
+    au.src=RD[cur][3]+f3(id)+(RD[cur][3].includes('way2quran')&&[26,27,30].includes(id)?'-001':'')+'.mp3';au.onended=()=>btn.textContent='استمع للشيخ';au.onerror=fail;
+    au.play().catch(fail);btn.textContent='إيقاف';return}
   play(start,start===1&&id!==1&&id!==9);
 }
 function size(d){fs=Math.min(48,Math.max(20,fs+d));document.body.style.setProperty('--fs',fs+'px');set('fs',fs)}
@@ -307,7 +308,7 @@ const head=document.querySelector('header'),drawer=el('div','','drawer'),ov=el('
 menu.setAttribute('aria-label','القائمة');ov.hidden=dock.hidden=true;
 drawer.append(...head.children);head.append(menu,title);ov.append(drawer);
 const marks=()=>{try{return JSON.parse(get('marks'))||[]}catch(e){return[]}};
-const bm=el('button',' العلامات المرجعية'),bl=el('div',''),all=downloadAll();
+const bm=el('button','العلامات المرجعية'),bl=el('div',''),all=downloadAll();
 bm.onclick=()=>{bl.textContent='';marks().forEach(k=>{const [s,a]=k.split(':').map(Number),b=el('button',`${Q[s-1].name} - آية ${num(a)}`,'row');b.onclick=()=>{ov.hidden=true;open_(s,a)};bl.append(b)});if(!bl.children.length)bl.textContent='لا توجد علامات بعد'};
 drawer.append(bm,bl,tools,all);
 document.body.append(dock,ov);
@@ -336,16 +337,16 @@ open_=(id,ay)=>{
   const rec=m.querySelector(':scope>span'),sel=m.querySelector(':scope>select');
   sel.remove();full.remove();tools.textContent='';tools.append(dl,rec);
   const who=el('button','القارئ: '+RD[cur][0]);who.onclick=()=>pickReciter(who);
-  listenB.textContent=' استمع';test.textContent=' تسميع';
+  listenB.textContent='استمع';test.textContent='تسميع';
   const top=el('div',''),cur_=()=>{const a=p.querySelector('.m');return a&&{n:+a.id.slice(1),t:`${a.firstChild.textContent.trim()} ﴿${Q[id-1].name} ${num(+a.id.slice(1))}﴾`}};
   top.append(who,listenB,test);
   actions=el('div','');
   const act=(label,fn)=>{const b=el('button',label);b.onclick=()=>{const c=cur_();if(c)fn(c,b)};actions.append(b)};
-  act(' علامة',(c,b)=>{const k=id+':'+c.n,l=marks(),has=l.includes(k);set('marks',JSON.stringify(has?l.filter(x=>x!==k):[...l,k]));b.textContent=has?'حُذفت':'حُفظت';setTimeout(()=>b.textContent=' علامة',1200)});
-  act(' التفسير',c=>showTafsir(id,c.n));
+  act('علامة',(c,b)=>{const k=id+':'+c.n,l=marks(),has=l.includes(k);set('marks',JSON.stringify(has?l.filter(x=>x!==k):[...l,k]));b.textContent=has?'حُذفت':'حُفظت';setTimeout(()=>b.textContent='علامة',1200)});
+  act('التفسير',c=>showTafsir(id,c.n));
   const copy=(c,b)=>navigator.clipboard?.writeText(c.t).then(()=>{b.textContent='تم النسخ'}).catch(()=>{});
-  act(' نسخ',copy);
-  act(' مشاركة',(c,b)=>navigator.share?navigator.share({text:c.t}).catch(()=>{}):copy(c,b));
+  act('نسخ',copy);
+  act('مشاركة',(c,b)=>navigator.share?navigator.share({text:c.t}).catch(()=>{}):copy(c,b));
   actions.hidden=true;dock.textContent='';dock.append(top,actions);dock.hidden=false;
   title.textContent='سورة '+Q[id-1].name;if(ay)picked(id,ay);
 };
