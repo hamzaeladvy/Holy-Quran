@@ -1,5 +1,5 @@
-const APP='mushaf-app-v1';
-const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json'];
+const APP='mushaf-app-v2';
+const FILES=['./','index.html','manifest.json','tasmee3-192.png','tasmee3-512.png','https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
