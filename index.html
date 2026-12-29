@@ -44,7 +44,7 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 21</p>
+<p class="c">النسخة 22</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <footer class="c" style="padding:0 0 200px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
 <script>
@@ -58,7 +58,7 @@ const clean=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function list(q=''){
   sheet.hidden=true;stopAudio();stopMic();const k=clean(q.trim());m.textContent='';
-  Q.filter(s=>clean(s.name).includes(k)).forEach(s=>{
+  Q.filter(s=>clean(s.name).includes(k)||String(s.id)===k||num(s.id)===k).forEach(s=>{
     const b=el('button',`${num(s.id)}. سورة ${s.name} (${num(s.total_verses)} آية)`,'row');
     b.onclick=()=>open_(s.id);m.append(b)});
   if(k.length<2)return;
@@ -327,11 +327,11 @@ function pickReciter(btn){
   find.oninput=draw;x.onclick=()=>o.remove();draw();box.append(find,items,x);o.append(box);document.body.append(o);
 }
 const openOld=open_,listOld=list,reciteOld=recite;
-list=q=>{dock.hidden=true;title.textContent='تسميعي';tools.textContent='';listOld(q)};
-recite=id=>{dock.hidden=true;tools.textContent='';reciteOld(id)};
+list=q=>{$('s').hidden=false;dock.hidden=true;title.textContent='تسميعي';tools.textContent='';listOld(q)};
+recite=id=>{$('s').hidden=true;dock.hidden=true;tools.textContent='';reciteOld(id)};
 open_=(id,ay)=>{
   const saved=RD.findIndex(r=>r[0]===get('reciter'));if(saved>=0)cur=saved;
-  openOld(id,ay);
+  openOld(id,ay);$('s').hidden=true;
   const p=m.querySelector('.q:not(.c)'),btns=[...m.querySelectorAll(':scope>button')],find=t=>btns.find(b=>b.textContent.includes(t));
   const listenB=find('استمع'),test=find('تسميع'),dl=find('تنزيل تلاوة'),full=find('تنزيل المصحف');
   const rec=m.querySelector(':scope>span'),sel=m.querySelector(':scope>select');
@@ -351,6 +351,7 @@ open_=(id,ay)=>{
   title.textContent='سورة '+Q[id-1].name;if(ay)picked(id,ay);
 };
 sheet.style.zIndex=30;
+head.append($('s'));head.style.flexWrap='wrap';$('s').style.flexBasis='100%';$('s').placeholder='ابحث باسم السورة أو رقمها';
 fs=+get('fs')||28;size(0);
 fetch(URL_Q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Q=d;list()})
 .catch(()=>m.textContent='تعذّر تحميل المصحف. تأكد من اتصال الإنترنت وافتح الملف في المتصفح.');
