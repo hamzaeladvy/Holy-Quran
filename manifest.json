@@ -10,12 +10,12 @@
  "theme_color": "#14684f",
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "tasmee3-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "tasmee3-512.png",
    "sizes": "512x512",
    "type": "image/png"
   }
