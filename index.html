@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14684f">
-<title>المصحف</title>
+<title>تسميعي</title>
+<link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f7faf8;--ink:#10231d;--line:#cfddd6;--accent:#14684f;color-scheme:light dark}
@@ -22,6 +23,17 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 .n{color:var(--accent);font-size:.7em}
 .c{text-align:center}
 .hid{color:transparent;border-bottom:2px dotted var(--line)}.wait{border-bottom:3px solid #d33;background:#d334}.bad{color:#d33}.fix{color:#c77a00}
+:root{--bg:#0f3d30;--ink:#f6f1dc;--line:#2f6450;--accent:#e2c675;--bar:#0a2e24;color-scheme:dark}
+header{align-items:center;flex-wrap:nowrap;background:var(--bar)}header b{flex:1;color:var(--accent)}
+main{padding-bottom:190px}
+h1{border:4px double var(--accent);border-radius:12px;padding:4px}
+.ov{position:fixed;inset:0;background:#0009;z-index:20}
+.drawer{position:absolute;top:0;bottom:0;right:0;width:82%;max-width:340px;overflow:auto;background:var(--bar);padding:14px}
+.drawer>*,.drawer span button{display:block;width:100%;box-sizing:border-box;margin:0 0 8px}.drawer audio{width:100%}
+.dock{position:fixed;bottom:0;left:0;right:0;background:var(--bar);border-top:2px solid var(--accent);z-index:4}
+.dock>div{display:flex;gap:6px;padding:6px}.dock button{flex:1}
+.pick{position:absolute;inset:8% 6%;display:flex;flex-direction:column;background:var(--bg);border:2px solid var(--accent);border-radius:14px;padding:10px}
+.pick>div{overflow:auto;flex:1}
 </style>
 </head>
 <body>
@@ -32,7 +44,7 @@ h1{text-align:center;color:var(--accent);font-family:'Amiri Quran',serif;font-we
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 15</p>
+<p class="c">النسخة 18</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <script>
 const URL_Q='https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json';
@@ -65,7 +77,7 @@ function open_(id,ay){
   s.verses.forEach(v=>{
     const a=el('span',v.text+' ','a');a.id='a'+v.id;
     a.append(el('span',`﴿${num(v.id)}﴾ `,'n'));
-    a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id);showTafsir(id,v.id)};
+    a.onclick=()=>{p.querySelector('.m')?.classList.remove('m');a.classList.add('m');set('mark',id+':'+v.id);picked(id,v.id)};
     p.append(a)});
   const l=el('button','🔊 استمع للشيخ');l.onclick=()=>listen(id,l,p);m.append(' ',reciterBox(),' ',l,' ',recorder(),' ',downloader(id),' ',downloadAll(),p);
   [['السورة السابقة',id-1],['السورة التالية',id+1]].forEach(([t,n])=>{
@@ -148,6 +160,17 @@ const RD=[['الحصري (مجوّد)','Husary_128kbps_Mujawwad',''],['الحص�
 ['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps',''],
 ['سعد الغامدي','Ghamadi_40kbps',''],
 ['علي الحذيفي','Hudhaify_128kbps',''],['فارس عباد','Fares_Abbad_64kbps',''],
+['الحصري (معلّم)','Husary_Muallim_128kbps',''],
+['عبد الله بصفر','Abdullah_Basfar_192kbps',''],
+['محمد أيوب','Muhammad_Ayyoub_128kbps',''],
+['محمود علي البنا','mahmoud_ali_al_banna_32kbps',''],
+['علي عبد الله جابر','Ali_Jaber_64kbps',''],
+['مشاري العفاسي','Alafasy_128kbps',''],
+['هاني الرفاعي','Hani_Rifai_192kbps',''],
+['خليفة الطنيجي','khalefa_al_tunaiji_64kbps',''],
+['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps',''],
+['إبراهيم الدوسري (ورش)','warsh/warsh_ibrahim_aldosary_128kbps',''],
+
 ['حسين العزام (سور متاحة)','','','https://media.way2quran.com/hussein-al-azzam/hafs-an-asim/','1,12,14,15,18,19,26,27,30,36,44,52,55,67,75,79,89'.split(',')]];
 fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then(d=>{
   ['منصور السالمي','محمد اللحيدان','هزاع البلوشي','محمد زاهر'].forEach(want=>{
@@ -273,6 +296,53 @@ $('up').onclick=()=>size(2);$('down').onclick=()=>size(-2);
 $('home').onclick=()=>{$('s').value='';if(Q.length)list()};
 $('s').oninput=e=>{if(Q.length)list(e.target.value)};
 $('go').onclick=()=>{const k=get('mark');if(k&&Q.length)open_(...k.split(':').map(Number));else alert('اضغط على آية أولًا لحفظ موضعك')};
+const head=document.querySelector('header'),drawer=el('div','','drawer'),ov=el('div','','ov'),dock=el('div','','dock'),title=el('b','تسميعي'),menu=el('button','☰'),tools=el('div','');
+menu.setAttribute('aria-label','القائمة');ov.hidden=dock.hidden=true;
+drawer.append(...head.children);head.append(menu,title);ov.append(drawer);
+const marks=()=>{try{return JSON.parse(get('marks'))||[]}catch(e){return[]}};
+const bm=el('button','🔖 العلامات المرجعية'),bl=el('div',''),all=downloadAll();
+bm.onclick=()=>{bl.textContent='';marks().forEach(k=>{const [s,a]=k.split(':').map(Number),b=el('button',`${Q[s-1].name} - آية ${num(a)}`,'row');b.onclick=()=>{ov.hidden=true;open_(s,a)};bl.append(b)});if(!bl.children.length)bl.textContent='لا توجد علامات بعد'};
+drawer.append(bm,bl,tools,all);
+document.body.append(dock,ov);
+menu.onclick=()=>ov.hidden=false;
+ov.onclick=e=>{if(e.target===ov)ov.hidden=true};
+['home','go'].forEach(i=>$(i).addEventListener('click',()=>ov.hidden=true));
+$('s').addEventListener('change',()=>ov.hidden=true);
+let actions;
+function picked(id,a){title.textContent=`سورة ${Q[id-1].name} - آية ${num(a)}`;actions.hidden=false}
+function pickReciter(btn){
+  const o=el('div','','ov'),box=el('div','','pick'),find=el('input',''),items=el('div',''),x=el('button','إخفاء');
+  find.placeholder='ابحث عن قارئ';find.style.flex='none';
+  const draw=()=>{items.textContent='';RD.forEach((r,i)=>{if(!clean(r[0]).includes(clean(find.value)))return;
+    const b=el('button',(i===cur?'✓ ':'')+r[0],'row');b.style.textAlign='center';
+    b.onclick=()=>{cur=i;set('reciter',r[0]);stopAudio();btn.textContent='القارئ: '+r[0];o.remove()};items.append(b)})};
+  find.oninput=draw;x.onclick=()=>o.remove();draw();box.append(find,items,x);o.append(box);document.body.append(o);
+}
+const openOld=open_,listOld=list,reciteOld=recite;
+list=q=>{dock.hidden=true;title.textContent='تسميعي';tools.textContent='';listOld(q)};
+recite=id=>{dock.hidden=true;tools.textContent='';reciteOld(id)};
+open_=(id,ay)=>{
+  const saved=RD.findIndex(r=>r[0]===get('reciter'));if(saved>=0)cur=saved;
+  openOld(id,ay);
+  const p=m.querySelector('.q:not(.c)'),btns=[...m.querySelectorAll(':scope>button')],find=t=>btns.find(b=>b.textContent.includes(t));
+  const listenB=find('استمع'),test=find('تسميع'),dl=find('تنزيل تلاوة'),full=find('تنزيل المصحف');
+  const rec=m.querySelector(':scope>span'),sel=m.querySelector(':scope>select');
+  sel.remove();full.remove();tools.textContent='';tools.append(dl,rec);
+  const who=el('button','القارئ: '+RD[cur][0]);who.onclick=()=>pickReciter(who);
+  listenB.textContent='▶️ استمع';test.textContent='🎙️ تسميع';
+  const top=el('div',''),cur_=()=>{const a=p.querySelector('.m');return a&&{n:+a.id.slice(1),t:`${a.firstChild.textContent.trim()} ﴿${Q[id-1].name} ${num(+a.id.slice(1))}﴾`}};
+  top.append(who,listenB,test);
+  actions=el('div','');
+  const act=(label,fn)=>{const b=el('button',label);b.onclick=()=>{const c=cur_();if(c)fn(c,b)};actions.append(b)};
+  act('🔖 علامة',(c,b)=>{const k=id+':'+c.n,l=marks(),has=l.includes(k);set('marks',JSON.stringify(has?l.filter(x=>x!==k):[...l,k]));b.textContent=has?'حُذفت':'حُفظت';setTimeout(()=>b.textContent='🔖 علامة',1200)});
+  act('📖 التفسير',c=>showTafsir(id,c.n));
+  const copy=(c,b)=>navigator.clipboard?.writeText(c.t).then(()=>{b.textContent='تم النسخ'}).catch(()=>{});
+  act('📋 نسخ',copy);
+  act('📤 مشاركة',(c,b)=>navigator.share?navigator.share({text:c.t}).catch(()=>{}):copy(c,b));
+  actions.hidden=true;dock.textContent='';dock.append(top,actions);dock.hidden=false;
+  title.textContent='سورة '+Q[id-1].name;if(ay)picked(id,ay);
+};
+sheet.style.zIndex=30;
 fs=+get('fs')||28;size(0);
 fetch(URL_Q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Q=d;list()})
 .catch(()=>m.textContent='تعذّر تحميل المصحف. تأكد من اتصال الإنترنت وافتح الملف في المتصفح.');
