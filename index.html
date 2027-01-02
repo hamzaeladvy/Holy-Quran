@@ -48,7 +48,7 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 28</p>
+<p class="c">النسخة 29</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <footer class="c" style="padding:0 0 260px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
 <script>
@@ -433,7 +433,7 @@ function preview(n){
 let pv=null,pvSide=0;
 function showNext(side){
   if(pv&&pvSide===side)return;pv?.remove();pv=null;pvSide=side;
-  const n=curPage-side;if(n<1||n>pages.length)return;
+  const n=curPage+side;if(n<1||n>pages.length)return;
   pv=preview(n);pv.style[side>0?'right':'left']='calc(100% + 10px)';m.append(pv);
   const room=m.clientHeight;let lo=13,hi=34;pv.style.height='auto';
   while(lo<hi){const f=Math.ceil((lo+hi)/2);pv.style.setProperty('--fs',f+'px');if(pv.offsetHeight<=room)lo=f;else hi=f-1}
@@ -451,7 +451,7 @@ m.addEventListener('touchmove',e=>{
 },{passive:true});
 const release=async()=>{
   if(!drag||busy)return;drag=null;
-  const w=innerWidth,side=dx>0?1:-1,n=curPage-side;
+  const w=innerWidth,side=dx>0?1:-1,n=curPage+side;
   if(Math.abs(dx)<w*.2||n<1||n>pages.length){await slide(dx,0);pv?.remove();pv=null;return}
   busy=true;
   try{showNext(side);const end=side*(m.offsetWidth+10);await slide(dx,end);openPage(n);pv=null}finally{busy=false}
