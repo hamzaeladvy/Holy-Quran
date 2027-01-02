@@ -34,6 +34,10 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 .dock>div{display:flex;gap:6px;padding:6px}.dock button{flex:1}
 .pick{position:absolute;inset:8% 6%;display:flex;flex-direction:column;background:var(--bg);border:2px solid var(--accent);border-radius:14px;padding:10px}
 .pick>div{overflow:auto;flex:1}
+.pg .q{line-height:2.05}.pg p.q{margin:0}.pg h1{font-size:1.1em;margin:2px 0;padding:0}.pg>p.n{margin:2px}
+.pg{position:relative;box-sizing:border-box;margin:4px auto;padding:6px 10px;border:6px double var(--accent);border-radius:10px}
+.pv{position:absolute;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);box-sizing:border-box;padding:6px 10px;border:6px double var(--accent);border-radius:10px;overflow:hidden}
+.pg~.dock>div{padding:3px 6px}.pg~.dock button{padding:6px 4px}
 </style>
 </head>
 <body>
@@ -44,7 +48,7 @@ h1{border:4px double var(--accent);border-radius:12px;padding:4px}
 <button id="down" aria-label="تصغير الخط">أ−</button>
 <button id="go">متابعة القراءة</button>
 </header>
-<p class="c">النسخة 23</p>
+<p class="c">النسخة 28</p>
 <main id="m">جارٍ تحميل المصحف…</main>
 <footer class="c" style="padding:0 0 260px;color:var(--accent)">تطبيق تسميعي — من صنع حمزة العدوي</footer>
 <script>
@@ -305,7 +309,8 @@ function listen(id,btn,p){
     const backup=()=>{if(tried||!RD[cur][2])return fail();tried=true;
       au.src='https://cdn.islamic.network/quran/audio/128/'+RD[cur][2]+'/'+(basmala?1:before+n)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError')fail()})};
     au.onerror=backup;
-    if(!basmala){p.querySelector('.m')?.classList.remove('m');const a=$('a'+n);a.classList.add('m');a.scrollIntoView({block:'center'})}
+    if(!basmala&&curPage)followPage(id,n);
+    else if(!basmala){p.querySelector('.m')?.classList.remove('m');const a=$('a'+n);a.classList.add('m');a.scrollIntoView({block:'center'})}
     au.play().catch(e=>{if(e.name==='NotAllowedError')fail()});
     btn.textContent='إيقاف';
   }
@@ -366,6 +371,93 @@ open_=(id,ay)=>{
   actions.hidden=true;dock.textContent='';dock.append(top,repeatRow(),actions);dock.hidden=false;
   title.textContent='سورة '+Q[id-1].name;if(ay)picked(id,ay);
 };
+let pages=null,curPage=0;
+try{pages=JSON.parse(get('meta'))}catch(e){}
+fetch('https://api.alquran.cloud/v1/meta').then(r=>r.json()).then(d=>{pages=d.data.pages.references.map(x=>[x.surah,x.ayah]);set('meta',JSON.stringify(pages))}).catch(()=>{});
+const pageOf=(s,a)=>{let n=0;while(n<pages.length&&(pages[n][0]<s||(pages[n][0]===s&&pages[n][1]<=a)))n++;return Math.max(1,n)};
+const surahView=open_;const surahOpen=(i,a)=>{curPage=0;pageMode(false);surahView(i,a)};
+const fit=()=>{if(!curPage)return;const room=innerHeight-m.getBoundingClientRect().top-scrollY-(dock.hidden?0:dock.offsetHeight)-14;let lo=13,hi=34;
+  while(lo<hi){const f=Math.ceil((lo+hi)/2);m.style.setProperty('--fs',f+'px');if(m.scrollHeight<=room)lo=f;else hi=f-1}
+  m.style.setProperty('--fs',lo+'px')};
+const pageMode=on=>{m.classList.toggle('pg',on);const v=m.previousElementSibling;if(v?.tagName==='P')v.hidden=on;m.style.minHeight=on?'':'75vh';document.querySelector('footer').hidden=on;if(!on)m.style.removeProperty('--fs')};
+addEventListener('resize',fit);
+function followPage(id,a){const n=pageOf(id,a);if(n!==curPage)openPage(n,null,true);
+  m.querySelector('.m')?.classList.remove('m');m.querySelector(`[data-k="${id}:${a}"]`)?.classList.add('m')}
+function openPage(n,mark,keep){
+  if(n<1||n>pages.length)return;
+  if(!keep){stopAudio();stopMic();sheet.hidden=true;dock.hidden=true;tools.textContent=''}curPage=n;pageMode(true);set('page',n);
+  $('s').hidden=true;m.textContent='';scrollTo(0,0);
+  const end=pages[n]||[115,1];let [s,a]=pages[n-1],p;
+  const first=Q[s-1];
+  while(Q.length&&(s<end[0]||(s===end[0]&&a<end[1]))){
+    const su=Q[s-1],id=s,ay=a,v=su.verses[a-1];
+    if(a===1||!p){
+      if(a===1){m.append(el('h1','سورة '+su.name));if(s!==1&&s!==9)m.append(el('div','بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ','q c'))}
+      p=el('div','','q');m.append(p);
+    }
+    const sp=el('span',v.text+' ','a'),box=p;sp.dataset.k=id+':'+ay;sp.append(el('span',`﴿${num(ay)}﴾ `,'n'));
+    const select=()=>{m.querySelector('.m')?.classList.remove('m');sp.classList.add('m');set('mark',id+':'+ay);pageDock(id,ay,sp)};
+    sp.onclick=select;box.append(sp);if(mark===id+':'+ay)select();
+    if(++a>su.total_verses){s++;a=1}
+  }
+  m.append(el('p',`صفحة ${num(n)}`,'c n'));
+  title.textContent=`سورة ${first.name} - صفحة ${num(n)}`;pv=null;
+  if(!keep&&dock.hidden){const sp=m.querySelector('[data-k]');if(sp){const [i,v]=sp.dataset.k.split(':').map(Number);pageDock(i,v,sp)}}
+  fit();document.fonts?.ready.then(fit);
+}
+function pageDock(id,a,sp){
+  const row=el('div',''),row2=el('div','');dock.textContent='';
+  const add=(r,label,fn)=>{const b=el('button',label);b.onclick=()=>fn(b);r.append(b)};
+  const text=`${sp.firstChild.textContent.trim()} ﴿${Q[id-1].name} ${num(a)}﴾`;
+  const inSurah=t=>{surahOpen(id,a);[...dock.querySelectorAll('button')].find(b=>b.textContent===t)?.click()};
+  add(row,'استمع من هنا',b=>listen(id,b,{querySelector:()=>({id:'a'+a,classList:{remove(){}}})}));
+  const who=el('button','القارئ');who.onclick=()=>pickReciter(who);row.append(who);
+  add(row,'تسميع السورة',()=>recite(id));
+  add(row,'التفسير',()=>showTafsir(id,a));
+  add(row2,'علامة',b=>{const k=id+':'+a,l=marks();if(!l.includes(k))set('marks',JSON.stringify([...l,k]));b.textContent='حُفظت'});
+  add(row2,'نسخ',b=>navigator.clipboard?.writeText(text).then(()=>b.textContent='تم النسخ').catch(()=>{}));
+  add(row2,'مشاركة',()=>navigator.share?.({text}).catch(()=>{}));
+  dock.append(row,row2);tools.textContent='';tools.append(repeatRow());dock.hidden=false;
+}
+open_=(id,ay)=>{if(!pages)return surahOpen(id,ay);openPage(pageOf(id,ay||1),ay?id+':'+ay:null)};
+function preview(n){
+  const pv=el('div','','pv'),end=pages[n]||[115,1];let [s,a]=pages[n-1],p;
+  while(s<end[0]||(s===end[0]&&a<end[1])){
+    const su=Q[s-1];
+    if(a===1||!p){if(a===1){pv.append(el('h1','سورة '+su.name));if(s!==1&&s!==9)pv.append(el('div','بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ','q c'))}p=el('div','','q');pv.append(p)}
+    const sp=el('span',su.verses[a-1].text+' ');sp.append(el('span',`﴿${num(a)}﴾ `,'n'));p.append(sp);
+    if(++a>su.total_verses){s++;a=1}
+  }
+  pv.append(el('p',`صفحة ${num(n)}`,'c n'));return pv;
+}
+let pv=null,pvSide=0;
+function showNext(side){
+  if(pv&&pvSide===side)return;pv?.remove();pv=null;pvSide=side;
+  const n=curPage-side;if(n<1||n>pages.length)return;
+  pv=preview(n);pv.style[side>0?'right':'left']='calc(100% + 10px)';m.append(pv);
+  const room=m.clientHeight;let lo=13,hi=34;pv.style.height='auto';
+  while(lo<hi){const f=Math.ceil((lo+hi)/2);pv.style.setProperty('--fs',f+'px');if(pv.offsetHeight<=room)lo=f;else hi=f-1}
+  pv.style.setProperty('--fs',lo+'px');pv.style.height='';
+}
+let tx=0,ty=0,dx=0,drag=null,busy=false;
+m.style.minHeight='75vh';m.style.touchAction='pan-y pinch-zoom';document.documentElement.style.overflowX=document.body.style.overflowX='clip';
+const slide=(from,to)=>{m.style.transform='';return m.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${to}px)`}],{duration:200,easing:'ease-out'}).finished};
+m.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;dx=0;drag=null},{passive:true});
+m.addEventListener('touchmove',e=>{
+  if(!curPage||busy||e.touches.length>1)return;
+  const x=e.touches[0].clientX-tx,y=e.touches[0].clientY-ty;
+  if(drag===null&&Math.hypot(x,y)>10)drag=Math.abs(x)>Math.abs(y);
+  if(drag){dx=x;showNext(x>0?1:-1);m.style.transform=`translateX(${x}px)`}
+},{passive:true});
+const release=async()=>{
+  if(!drag||busy)return;drag=null;
+  const w=innerWidth,side=dx>0?1:-1,n=curPage-side;
+  if(Math.abs(dx)<w*.2||n<1||n>pages.length){await slide(dx,0);pv?.remove();pv=null;return}
+  busy=true;
+  try{showNext(side);const end=side*(m.offsetWidth+10);await slide(dx,end);openPage(n);pv=null}finally{busy=false}
+};
+m.addEventListener('touchend',release);m.addEventListener('touchcancel',()=>{drag=null;m.style.transform='';pv?.remove();pv=null});
+{const lo=list,ro=recite;list=q=>{curPage=0;pageMode(false);lo(q)};recite=id=>{curPage=0;pageMode(false);ro(id)};}
 sheet.style.zIndex=30;
 head.append($('s'));head.style.flexWrap='wrap';$('s').style.flexBasis='100%';$('s').placeholder='ابحث باسم السورة أو رقمها';
 fs=+get('fs')||28;size(0);
